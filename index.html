@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>펌이 — 달리고 쉬는 친구</title>
+  <title>함께 달리는 친구</title>
 
   <style>
     :root {
-      --pink: #f87391;
+      --pink: #dc5277;
       --dark: #66394a;
-      --background: #fff6f8;
-      --muted: #8f747f;
+      --muted: #8a717b;
+      --bg: #fff6f8;
+      --line: #f1dce4;
     }
 
     * { box-sizing: border-box; }
@@ -18,54 +19,80 @@
     body {
       margin: 0;
       color: var(--dark);
-      background: var(--background);
+      background: var(--bg);
       font-family: system-ui, sans-serif;
     }
 
-    button, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { cursor: pointer; }
     button:disabled { opacity: .5; cursor: not-allowed; }
     [hidden] { display: none !important; }
 
     main {
-      width: min(100% - 32px, 440px);
-      margin: 36px auto;
+      width: min(100% - 28px, 480px);
+      margin: 24px auto;
+      padding-bottom: 110px;
     }
+
+    h1 { font-size: 25px; line-height: 1.45; margin: 0 0 14px; }
+    h2 { font-size: 20px; margin: 0 0 14px; }
+    h3 { font-size: 16px; margin: 0 0 10px; }
+    p { line-height: 1.7; }
+    a { color: #a53557; }
+    small { line-height: 1.6; }
 
     .card {
-      padding: 24px;
       background: white;
-      border: 1px solid #f5dfe6;
-      border-radius: 28px;
-      box-shadow: 0 12px 32px #74344709;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px #74344706;
     }
 
-    h1 { margin: 0 0 12px; font-size: 28px; }
-    p { line-height: 1.65; }
+    .soft {
+      background: #fff5f8;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+
+    .recovery { background: #f1f8f3; }
+    .warning { background: #fff3dc; color: #765323; }
     .muted, .note { color: var(--muted); }
     .note { font-size: 13px; }
+    .center { text-align: center; }
 
-    label { display: block; margin: 20px 0 8px; }
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
 
-    input {
+    input, select {
       width: 100%;
-      padding: 13px;
-      border: 1px solid #e7cfd8;
+      min-height: 46px;
+      padding: 12px;
+      border: 1px solid #e5cbd5;
       border-radius: 12px;
       background: #fffafb;
+      color: var(--dark);
     }
 
     button {
-      padding: 14px 18px;
+      min-height: 44px;
+      padding: 12px 16px;
       border: 0;
-      border-radius: 14px;
+      border-radius: 13px;
       font-weight: 700;
     }
 
     .primary {
       width: 100%;
       color: white;
-      background: #dc5277;
+      background: var(--pink);
+      margin-top: 16px;
     }
 
     .secondary {
@@ -75,430 +102,910 @@
 
     .wide { width: 100%; margin-top: 12px; }
 
-    header {
+    .row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-
-    header button { padding: 9px 12px; font-size: 12px; }
-
-    .character-area {
-      margin-top: 22px;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 7px 13px;
-      border-radius: 30px;
-      background: #fff0d6;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    #avatar { width: 100%; max-width: 300px; overflow: visible; }
-
-    .character {
-      transform-box: fill-box;
-      transform-origin: center bottom;
-      animation: breathe 3s ease-in-out infinite;
-    }
-
-    .running .character {
-      animation: bounce .42s ease-in-out infinite alternate;
-    }
-
-    .arm {
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: transform .5s;
-    }
-
-    .level2 .arm { transform: scale(1.08); }
-    .level3 .arm { transform: scale(1.16); }
-
-    .resting .arm.left { transform: rotate(-18deg); }
-    .resting .arm.right { transform: rotate(18deg); }
-
-    .band, .closed-eyes, .sweat { display: none; }
-    .level3 .band { display: block; }
-    .running .sweat, .phase1 .sweat { display: block; }
-
-    .phase3 .open-eyes, .peaceful .open-eyes { display: none; }
-    .phase3 .closed-eyes, .peaceful .closed-eyes { display: block; }
-
-    .phase2 .character { animation-duration: 4s; }
-    .phase3 .character, .peaceful .character { animation-duration: 5s; }
 
     .stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       margin: 16px 0;
     }
 
     .stat {
-      padding: 16px 8px;
-      border-radius: 18px;
-      background: #fff6f8;
+      background: #fff4f7;
+      border-radius: 16px;
+      padding: 16px 10px;
       text-align: center;
     }
 
     .stat span { display: block; font-size: 12px; }
-    .stat strong { display: block; margin-top: 7px; font-size: 26px; }
+    .stat strong { display: block; margin-top: 8px; font-size: 21px; }
 
-    #timerBox {
-      margin: 18px 0;
-      padding: 18px;
-      border-radius: 20px;
-      background: #f1f8f3;
-      text-align: center;
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #fff0d6;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    #timer {
-      margin: 8px 0;
-      font-size: 46px;
+    .character-slot {
+      max-width: 290px;
+      margin: 0 auto;
+    }
+
+    .character-slot svg { display: block; width: 100%; overflow: visible; }
+
+    .buddy {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: breathe 3.5s ease-in-out infinite;
+    }
+
+    .running .buddy {
+      animation: bounce .45s ease-in-out infinite alternate;
+    }
+
+    .rest2 .buddy, .rest3 .buddy {
+      animation-duration: 5s;
+    }
+
+    .clock {
+      margin: 12px 0;
+      font-size: 35px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
-    #message { min-height: 50px; text-align: center; }
-    #storageWarning { color: #a33143; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 508px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+      background: #ffffffee;
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .bottom-nav button {
+      padding: 10px 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bottom-nav button.active {
+      background: #fce8ef;
+      color: #b43f63;
+    }
+
+    .score-ring {
+      --score: 0;
+      width: 154px;
+      height: 154px;
+      padding: 11px;
+      margin: 20px auto;
+      border-radius: 50%;
+      background:
+        conic-gradient(
+          #e67595 calc(var(--score) * 1%),
+          #f6e8ed 0
+        );
+    }
+
+    .score-inner {
+      height: 100%;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #scoreNumber { font-size: 38px; }
+    .score-inner small { font-size: 12px; }
+
+    .week-controls button { min-width: 44px; }
+    #weekLabel { font-size: 14px; text-align: center; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 10px 4px;
+      border-bottom: 1px solid #f4e6eb;
+      text-align: right;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    details {
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 18px;
+    }
+
+    summary { cursor: pointer; font-weight: 700; }
+
+    #storageNotice { color: #a33143; }
 
     @keyframes breathe {
       50% { transform: translateY(-3px) scale(1.015); }
     }
 
     @keyframes bounce {
-      to { transform: translateY(-10px) rotate(2deg); }
+      to { transform: translateY(-9px) rotate(2deg); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .character { animation: none !important; }
-      .arm { transition: none; }
+      .buddy { animation: none !important; }
     }
   </style>
 </head>
 
 <body>
 <main>
-  <p id="storageWarning" class="note" role="status"></p>
+  <p id="storageNotice" class="note" role="status"></p>
 
-  <!-- 프로필 진입 화면 -->
-  <section id="profileScreen" class="card">
-    <h1>안녕, 나는 펌이!</h1>
-    <p class="muted">
-      함께 움직이고, 함께 쉬어요.<br>
-      사용할 프로필 이름을 알려주세요.
+  <!-- 첫 화면 -->
+  <section id="gate" class="card">
+    <h1 class="center">함께 운동할 캐릭터의 이름을 정해요</h1>
+
+    <div id="welcomeCharacter" class="character-slot"></div>
+
+    <p class="center muted">
+      달리는 날도, 쉬어가는 날도<br>
+      작은 심장 친구가 함께할게요.
     </p>
 
-    <form id="profileForm">
-      <label for="profileName">프로필 이름</label>
-      <input id="profileName" maxlength="20"
-             placeholder="예: 아침러너" required>
-      <button class="primary wide" type="submit">펌이 만나기</button>
+    <form id="enterForm">
+      <label for="enterName">캐릭터 이름</label>
+      <input id="enterName" maxlength="20"
+             placeholder="예: 콩이" required>
+
+      <button type="submit" class="primary">함께 시작하기</button>
     </form>
 
+    <p id="entryMessage" class="note" role="status"></p>
+
     <p class="note">
-      비밀번호 없는 프로필 구분 기능입니다.
-      기록은 현재 브라우저에만 저장돼요.
+      기존 캐릭터 이름을 입력하면 기록을 이어서 볼 수 있어요.<br>
+      비밀번호 없는 로컬 프로필이며, 기록은 이 브라우저에만 저장돼요.
     </p>
   </section>
 
-  <!-- 메인 화면 -->
-  <section id="appScreen" class="card" hidden>
-    <header>
-      <strong id="greeting"></strong>
-      <button id="changeProfile" class="secondary">프로필 변경</button>
-    </header>
+  <div id="app" hidden>
 
-    <div class="character-area">
-      <span id="levelLabel" class="badge"></span>
+    <!-- 홈 -->
+    <section id="homeView">
+      <div class="card">
+        <div class="row">
+          <h2 id="homeName"></h2>
+          <span id="levelLabel" class="badge"></span>
+        </div>
 
-      <svg id="avatar" viewBox="0 0 320 300"
-           role="img" aria-labelledby="characterTitle">
-        <title id="characterTitle">귀여운 하트 친구 펌이</title>
+        <div id="homeCharacter" class="character-slot"></div>
+        <p id="characterMessage" class="center"></p>
 
-        <ellipse cx="160" cy="272" rx="75" ry="10" fill="#f7e2e9"/>
+        <div class="stats">
+          <div class="stat">
+            <span>오늘의 움직임</span>
+            <strong id="todayMoves">0</strong>
+          </div>
+          <div class="stat">
+            <span>누적 움직임</span>
+            <strong id="totalMoves">0</strong>
+          </div>
+        </div>
 
-        <g class="character"
-           stroke="#783f52" stroke-width="5"
-           stroke-linecap="round" stroke-linejoin="round">
+        <p id="growthMessage" class="note"></p>
+        <p id="symptomNotice" class="soft warning" hidden></p>
 
-          <!-- 짧은 다리 -->
-          <path d="M140 228 L135 257 Q128 267 143 267"
-                fill="none" stroke="#f87391" stroke-width="17"/>
-          <path d="M181 228 L186 257 Q193 267 178 267"
-                fill="none" stroke="#f87391" stroke-width="17"/>
-
-          <!-- 말랑한 근육 팔 -->
-          <path class="arm left"
-                d="M76 165 Q52 176 39 160
-                   Q29 147 40 136 Q47 130 53 140
-                   Q58 148 70 140 Z"
-                fill="#ff9ab0"/>
-
-          <path class="arm right"
-                d="M244 165 Q268 176 281 160
-                   Q291 147 280 136 Q273 130 267 140
-                   Q262 148 250 140 Z"
-                fill="#ff9ab0"/>
-
-          <!-- 하트 몸통 -->
-          <path d="M160 247
-                   C145 234 65 187 65 130
-                   C65 77 122 61 160 105
-                   C198 61 255 77 255 130
-                   C255 187 175 234 160 247 Z"
-                fill="#ff829e"/>
-
-          <!-- 반짝이는 하이라이트 -->
-          <path d="M88 121 Q91 100 110 97"
-                fill="none" stroke="#ffc8d5" stroke-width="9"/>
-
-          <!-- 성장 3단계 헤어밴드 -->
-          <path class="band" d="M75 120 Q160 105 245 120"
-                fill="none" stroke="#fff1cb" stroke-width="12"/>
-
-          <!-- 볼터치 -->
-          <ellipse cx="118" cy="169" rx="14" ry="8"
-                   fill="#f45d87" stroke="none"/>
-          <ellipse cx="202" cy="169" rx="14" ry="8"
-                   fill="#f45d87" stroke="none"/>
-
-          <!-- 눈 -->
-          <g class="open-eyes" fill="#66394a" stroke="none">
-            <ellipse cx="133" cy="151" rx="5" ry="7"/>
-            <ellipse cx="187" cy="151" rx="5" ry="7"/>
-          </g>
-
-          <g class="closed-eyes" fill="none">
-            <path d="M126 153 Q133 159 140 153"/>
-            <path d="M180 153 Q187 159 194 153"/>
-          </g>
-
-          <!-- 작은 미소 -->
-          <path d="M149 173 Q160 184 171 173" fill="none"/>
-
-          <!-- 활동·휴식 초반의 작은 땀방울 -->
-          <path class="sweat"
-                d="M246 91 Q231 111 246 115 Q261 111 246 91"
-                fill="#a9def5" stroke="none"/>
-        </g>
-      </svg>
-    </div>
-
-    <div class="stats">
-      <div class="stat">
-        <span>오늘의 움직임</span>
-        <strong id="todayCount">0</strong>
+        <!-- 다음 러닝까지의 회복 계획 -->
+        <div id="recoveryBox" class="soft recovery" hidden>
+          <h3 id="recoveryTitle"></h3>
+          <div id="recoveryClock" class="clock"></div>
+          <p id="recoveryText" class="note"></p>
+        </div>
       </div>
-      <div class="stat">
-        <span>누적 움직임</span>
-        <strong id="totalCount">0</strong>
+
+      <!-- 러닝 목표 입력 -->
+      <form id="goalForm" class="card">
+        <h2>오늘의 러닝 목표</h2>
+
+        <label for="goalType">목표 종류</label>
+        <select id="goalType">
+          <option value="time">러닝 시간</option>
+          <option value="distance">러닝 거리</option>
+        </select>
+
+        <label id="goalValueLabel" for="goalValue">목표 시간 — 분</label>
+        <input id="goalValue" type="number"
+               min="1" max="600" step="1" value="20" required>
+
+        <p id="goalHelp" class="note">
+          목표 시간이 되면 이 화면에서 종료 여부를 물어볼게요.
+        </p>
+
+        <button id="startButton" class="primary" type="submit">
+          러닝 시작
+        </button>
+      </form>
+
+      <!-- 러닝 중 -->
+      <section id="runningBox" class="card" hidden>
+        <h2>함께 달리는 중</h2>
+        <p id="runningGoal" class="note"></p>
+        <div id="runningClock" class="clock center">00:00:00</div>
+        <p id="sessionMoves" class="center"></p>
+
+        <div id="goalReached" class="soft warning" role="status" hidden>
+          <strong>목표 시간에 도착했어요!</strong>
+          <p>종료하고 상태를 기록할까요?</p>
+          <button id="continueRun" class="secondary" type="button">
+            조금 더 달릴게요
+          </button>
+        </div>
+
+        <p id="sensorStatus" class="note" role="status"></p>
+
+        <button id="connectSensor" class="secondary wide" type="button">
+          움직임 센서 연결 / 다시 연결
+        </button>
+
+        <button id="finishRun" class="primary" type="button">
+          러닝 종료 · 상태 기록
+        </button>
+
+        <p class="note">
+          시간은 시작부터 종료까지의 경과시간이에요.
+          실제 운동 여부를 자동으로 판단하지 않아요.<br>
+          화면을 끄거나 다른 앱으로 이동하면 움직임 측정이 중단될 수 있어요.
+        </p>
+      </section>
+
+      <!-- 운동 종료 후 상태 입력 -->
+      <form id="checkinForm" class="card" hidden>
+        <h2>오늘 운동은 어땠나요?</h2>
+        <p id="finishedSummary"></p>
+
+        <label for="effort">운동 강도</label>
+        <select id="effort">
+          <option value="easy">가벼웠어요</option>
+          <option value="medium" selected>보통이에요</option>
+          <option value="hard">힘들었어요</option>
+        </select>
+
+        <label for="condition">현재 몸 상태</label>
+        <select id="condition">
+          <option value="fine">특별한 불편함은 없어요</option>
+          <option value="sore">피로하거나 근육이 뻐근해요</option>
+          <option value="symptom">통증·어지러움 등 이상증상이 있어요</option>
+        </select>
+
+        <div class="soft recovery">
+          <h3>다음 러닝을 위한 안내</h3>
+          <p id="recoveryGuide"></p>
+        </div>
+
+        <label for="recoveryPreset">다음 러닝까지의 회복 계획</label>
+        <select id="recoveryPreset">
+          <option value="24">24시간 — 일정 예시</option>
+          <option value="48">48시간 — 일정 예시</option>
+          <option value="72">72시간 — 일정 예시</option>
+          <option value="custom">직접 입력</option>
+        </select>
+
+        <div id="customRecoveryBox" hidden>
+          <label for="customRecovery">계획 시간 — 시간 단위</label>
+          <input id="customRecovery" type="number"
+                 min="1" max="168" step="1" value="24">
+        </div>
+
+        <p class="note">
+          위 숫자는 논문으로 검증된 개인별 권장 회복 시간이 아니라
+          일정을 정하기 위한 예시예요.
+          타이머가 끝나도 피로·통증이 남으면 러닝을 미뤄주세요.
+        </p>
+
+        <button class="primary" type="submit">기록과 회복 계획 저장</button>
+      </form>
+    </section>
+
+    <!-- 주간 기록 -->
+    <section id="weekView" hidden>
+      <div class="card">
+        <div class="row week-controls">
+          <button id="previousWeek" class="secondary"
+                  aria-label="지난주 보기">‹</button>
+          <strong id="weekLabel"></strong>
+          <button id="nextWeek" class="secondary"
+                  aria-label="다음 주 보기">›</button>
+        </div>
+
+        <h2 class="center" style="margin-top:24px">
+          회복 계획 균형 점수
+        </h2>
+
+        <div id="scoreRing" class="score-ring">
+          <div class="score-inner">
+            <strong id="scoreNumber">—</strong>
+            <small id="scoreUnit">계산 전</small>
+          </div>
+        </div>
+
+        <p id="scoreDescription" class="center note"></p>
+
+        <p class="note center">
+          앱 내부의 계획 이행 지표이며,<br>
+          신체 회복·건강·부상 위험을 평가하는 점수가 아니에요.
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <span>주간 총 러닝시간</span>
+            <strong id="weeklyRun"></strong>
+          </div>
+          <div class="stat">
+            <span>총 회복 타이머 시간*</span>
+            <strong id="weeklyRecovery"></strong>
+          </div>
+          <div class="stat">
+            <span>주간 움직임 수</span>
+            <strong id="weeklyMoves"></strong>
+          </div>
+          <div class="stat">
+            <span>러닝한 날</span>
+            <strong id="weeklyDays"></strong>
+          </div>
+        </div>
+
+        <p class="note">
+          *선택한 회복 계획 안에서 타이머가 경과한 시간이에요.
+          수면·휴식 여부나 다른 운동은 확인하지 않아요.
+        </p>
+
+        <table>
+          <caption class="note">요일별 기록</caption>
+          <thead>
+            <tr>
+              <th>요일</th>
+              <th>러닝</th>
+              <th>회복 타이머</th>
+              <th>움직임</th>
+            </tr>
+          </thead>
+          <tbody id="dailyRows"></tbody>
+        </table>
       </div>
-    </div>
 
-    <p id="growthText" class="note"></p>
-    <p id="message" role="status"></p>
+      <div class="card">
+        <h2>다음 주를 위한 조언</h2>
+        <p id="weeklyAdvice"></p>
 
-    <div id="timerBox" hidden>
-      <span>휴식 타이머</span>
-      <div id="timer" role="timer">03:00</div>
-      <small id="restMessage"></small>
-    </div>
+        <div class="soft">
+          <p id="weeklyQuote"></p>
+          <small class="muted">서비스 자체 응원 문구</small>
+        </div>
+      </div>
+    </section>
 
-    <div id="settings">
-      <label for="restMinutes">러닝 후 휴식 시간 — 분</label>
-      <input id="restMinutes" type="number" min="1" max="30" value="3">
-      <button id="startRun" class="primary wide">러닝 시작</button>
-    </div>
+    <!-- 프로필 수정 -->
+    <section id="editView" hidden>
+      <form id="renameForm" class="card">
+        <h2>프로필 수정</h2>
 
-    <button id="stopRun" class="primary wide" hidden>
-      러닝 종료하고 쉬기
-    </button>
+        <label for="editName">캐릭터 이름</label>
+        <input id="editName" maxlength="20" required>
 
-    <button id="stopRest" class="secondary wide" hidden>
-      휴식 타이머 그만하기
-    </button>
+        <button class="primary" type="submit">이름 변경 저장</button>
+        <p id="editMessage" class="note" role="status"></p>
 
-    <p id="restSummary" class="note"></p>
-    <p class="note">
-      움직임 수는 실제 걸음 수와 다를 수 있어요.
-      측정 중에는 이 화면을 열어두세요.<br>
-      휴식 타이머는 실제 신체 회복 여부를 판단하지 않아요.
-    </p>
-  </section>
+        <p class="note">
+          이름을 바꿔도 기존 기록과 성장 단계는 유지돼요.
+        </p>
+      </form>
+
+      <div class="card">
+        <h2>프로필 관리</h2>
+        <button id="switchProfile" class="secondary wide">
+          다른 캐릭터로 입장
+        </button>
+        <p class="note">
+          진행 중인 러닝이나 저장하지 않은 상태 기록이 있으면
+          먼저 마무리해주세요.
+        </p>
+        <p class="note">
+          이 서비스는 실제 로그인 기능이 아니에요.
+          같은 이름을 입력하면 기록을 볼 수 있으므로
+          공유 기기 사용에 주의해주세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- 공통 근거 설명 -->
+    <details class="card">
+      <summary>회복 안내·점수의 근거와 한계</summary>
+
+      <p>
+        운동 후 회복은 운동 강도, 피로, 통증, 수면,
+        개인 상태 등에 따라 달라집니다.
+        이 앱은 러닝 시간과 간단한 자기보고만으로
+        회복 완료 시점을 예측하지 않습니다.
+      </p>
+
+      <p>
+        점수는 각 러닝 사이의 간격을 이전에 선택한 회복 계획으로
+        나눈 비율을 최대 100점으로 제한한 뒤 평균한 값입니다.
+        비교 구간은 다음 러닝의 시작 날짜가 속한 주에 반영합니다.
+        진행 중인 회복 계획은 점수에 넣지 않습니다.
+      </p>
+
+      <p>
+        더 오래 쉬어도 100점을 넘지 않으며,
+        점수 자체가 높을수록 건강하다는 뜻은 아닙니다.
+        이상증상으로 회복 계획을 설정하지 않은 구간은 계산에서 제외합니다.
+      </p>
+
+      <p>
+        다음 논문은 회복 지표와 주관적 상태 모니터링에 관한 참고자료입니다.
+        이 앱의 점수나 24·48·72시간 선택지를 검증한 연구는 아닙니다.
+      </p>
+
+      <ul>
+        <li>
+          <a href="https://doi.org/10.3389/fphys.2018.00403"
+             target="_blank" rel="noopener noreferrer">
+            Dupuy et al. (2018), 운동 후 회복 기법 메타분석
+          </a>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1136/bjsports-2015-094758"
+             target="_blank" rel="noopener noreferrer">
+            Saw et al. (2016), 주관적 상태 모니터링 체계적 문헌고찰
+          </a>
+        </li>
+      </ul>
+
+      <p>
+        이전 버전에서 저장한 움직임 수는 이어받지만,
+        과거의 짧은 휴식 타이머 기록은
+        새로운 러닝 간 회복 계획과 구분하여 점수에서 제외합니다.
+      </p>
+    </details>
+  </div>
 </main>
+
+<nav id="bottomNav" class="bottom-nav" aria-label="주요 메뉴" hidden>
+  <button type="button" data-page="home" class="active">⌂ 홈</button>
+  <button type="button" data-page="week">▥ 주간기록</button>
+  <button type="button" data-page="edit">✎ 프로필수정</button>
+</nav>
 
 <script>
   const $ = id => document.getElementById(id);
-  const STORAGE_KEY = "pumi-prototype-v1";
+  const STORE = "pumi-v2";
+  const OLD_STORE = "pumi-prototype-v1";
+  const HOUR = 60 * 60 * 1000;
 
-  let database = { profiles: [] };
+  let profile = null;
+  let page = "home";
+  let weekOffset = 0;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.profiles)) database = saved;
-  } catch {
-    $("storageWarning").textContent =
-      "저장된 기록을 불러오지 못했어요. 브라우저 저장 설정을 확인해주세요.";
-  }
-
-  let current = null;
-  let mode = "idle";
-  let peaceful = false;
-  let sessionCount = 0;
-  let restDuration = 180;
-  let pending = false;
-
+  let sensorAttached = false;
+  let sensorPending = false;
+  let sensorReceived = false;
+  let sensorWatch = null;
   let baseline = null;
   let armed = true;
-  let lastCountAt = -Infinity;
-  let receivedMotion = false;
-  let sensorWatch;
+  let lastMoveAt = -Infinity;
 
-  // 기기의 현지 날짜를 사용한다.
-  function dateKey(time = Date.now()) {
-    const date = new Date(time);
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${date.getFullYear()}-${month}-${day}`;
+  function makeId() {
+    return window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
   }
 
-  function dayRecord(key = dateKey()) {
-    if (!current.days[key]) {
-      current.days[key] = {
-        moves: 0,
-        restSeconds: 0,
-        restCompleted: 0
+  function loadDatabase() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (saved && Array.isArray(saved.profiles)) return saved;
+
+      // 기존 버전의 이름·움직임 기록을 이어받는다.
+      const old = JSON.parse(localStorage.getItem(OLD_STORE));
+
+      return {
+        version: 2,
+        profiles: (old?.profiles || []).map(item => ({
+          id: makeId(),
+          name: item.name,
+          legacyTotal: Number(item.total) || 0,
+          legacyDays: item.days || {},
+          sessions: [],
+          active: null,
+          draft: null
+        }))
       };
+    } catch {
+      $("storageNotice").textContent =
+        "기록을 불러오지 못했어요. 브라우저 저장 설정을 확인해주세요.";
+      return { version: 2, profiles: [] };
     }
-    return current.days[key];
   }
+
+  const database = loadDatabase();
 
   function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+      localStorage.setItem(STORE, JSON.stringify(database));
     } catch {
-      $("storageWarning").textContent =
-        "기록을 저장하지 못했어요. 현재 기록은 페이지를 닫으면 사라질 수 있어요.";
+      $("storageNotice").textContent =
+        "브라우저에 저장하지 못했어요. 페이지를 닫으면 변경 내용이 사라질 수 있어요.";
     }
   }
 
-  function setMessage(text) {
-    $("message").textContent = text;
+  function dateKey(time = Date.now()) {
+    const d = new Date(time);
+    return [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0")
+    ].join("-");
   }
 
-  function render() {
-    if (!current) return;
+  function clock(ms) {
+    const seconds = Math.floor(Math.max(0, ms) / 1000);
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor(seconds / 3600) % 24;
+    const minutes = Math.floor(seconds / 60) % 60;
+    const remaining = seconds % 60;
 
-    const today = dayRecord();
-    const level = current.total >= 500 ? 3 : current.total >= 100 ? 2 : 1;
-    const names = ["", "꼬마 펌이", "러너 펌이", "튼튼 펌이"];
+    return (days ? `${days}일 ` : "") +
+      [hours, minutes, remaining]
+        .map(n => String(n).padStart(2, "0")).join(":");
+  }
 
-    $("todayCount").textContent = today.moves.toLocaleString();
-    $("totalCount").textContent = current.total.toLocaleString();
-    $("levelLabel").textContent = `Lv.${level} ${names[level]}`;
+  function duration(ms) {
+    if (ms <= 0) return "0분";
+    const minutes = Math.floor(ms / 60000);
+    if (minutes < 1) return "1분 미만";
 
-    const target = level === 1 ? 100 : 500;
-    $("growthText").textContent = level === 3
-      ? "최고 성장 단계예요. 오늘도 무리하지 말고 함께해요."
-      : `다음 성장까지 ${(target - current.total).toLocaleString()}회`;
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
 
-    $("settings").hidden = mode !== "idle";
-    $("stopRun").hidden = mode !== "run";
-    $("timerBox").hidden = mode !== "rest";
-    $("stopRest").hidden = mode !== "rest";
-    $("changeProfile").disabled = mode !== "idle" || pending;
+    return hours
+      ? `${hours}시간${rest ? ` ${rest}분` : ""}`
+      : `${minutes}분`;
+  }
 
-    let appearance = peaceful ? "peaceful" : "";
+  function overlap(start, end, rangeStart, rangeEnd) {
+    return Math.max(0, Math.min(end, rangeEnd) - Math.max(start, rangeStart));
+  }
 
-    if (mode === "run") appearance = "running";
+  function allSessions(now = Date.now()) {
+    const sessions = [...profile.sessions];
 
-    if (mode === "rest" && current.rest) {
-      const remaining = Math.max(
-        0, Math.ceil((current.rest.endAt - Date.now()) / 1000)
-      );
+    if (profile.draft) sessions.push(profile.draft);
 
-      const progress = Math.max(
-        0, Math.min(1, 1 - remaining / current.rest.seconds)
-      );
-
-      const phase = Math.min(3, Math.floor(progress * 3) + 1);
-      appearance = `resting phase${phase}`;
-
-      $("timer").textContent =
-        `${String(Math.floor(remaining / 60)).padStart(2, "0")}:` +
-        `${String(remaining % 60).padStart(2, "0")}`;
-
-      $("restMessage").textContent = [
-        "",
-        "수고했어. 잠깐 숨을 고르자.",
-        "팔과 어깨에 힘을 풀어보자.",
-        "쉬는 시간도 소중한 기록이야."
-      ][phase];
+    if (profile.active) {
+      sessions.push({ ...profile.active, endAt: now });
     }
 
-    $("avatar").setAttribute("class", `level${level} ${appearance}`);
-
-    const minutes = Math.floor(today.restSeconds / 60);
-    const seconds = today.restSeconds % 60;
-
-    $("restSummary").textContent =
-      `오늘 휴식 타이머 이용: ${minutes}분 ${seconds}초 · ` +
-      `완료 ${today.restCompleted}회`;
+    return sessions.sort((a, b) => a.startAt - b.startAt);
   }
 
-  // 같은 이름이면 같은 로컬 프로필로 입장한다.
-  $("profileForm").addEventListener("submit", event => {
+  function totalMoves() {
+    return (profile.legacyTotal || 0) +
+      allSessions().reduce((sum, session) => sum + session.moves, 0);
+  }
+
+  function movesOn(key) {
+    return (Number(profile.legacyDays?.[key]?.moves) || 0) +
+      allSessions().reduce(
+        (sum, session) => sum + (session.days[key] || 0), 0
+      );
+  }
+
+  function lastFinishedSession() {
+    return [...profile.sessions]
+      .sort((a, b) => b.endAt - a.endAt)[0];
+  }
+
+  // 同一デザインのSVGを画面ごとに表示する。
+  function characterSVG(level, state) {
+    const closed = state === "rest3";
+    const sweat = state === "running" || state === "rest1";
+    const armWidth = level === 1 ? 16 : level === 2 ? 20 : 24;
+
+    return `
+      <svg viewBox="0 0 320 300" role="img"
+           aria-label="丸いハートの体に短い手足がついたキャラクター"
+           class="${state}">
+        <ellipse cx="160" cy="272" rx="72" ry="10" fill="#f5e3e9"/>
+        <g class="buddy" stroke="#783f52" stroke-width="5"
+           stroke-linecap="round" stroke-linejoin="round">
+
+          <path d="M141 227 L136 256 Q129 265 144 265
+                   M179 227 L184 256 Q191 265 176 265"
+                fill="none" stroke="#f98ba5" stroke-width="16"/>
+
+          <path d="M79 157 Q48 181 41 146
+                   M241 157 Q272 181 279 146"
+                fill="none" stroke="#ff9bb2" stroke-width="${armWidth}"/>
+
+          <path d="M160 247
+                   C143 233 65 188 65 130
+                   C65 77 122 61 160 105
+                   C198 61 255 77 255 130
+                   C255 188 177 233 160 247Z"
+                fill="#ff829e"/>
+
+          <path d="M88 121 Q91 101 110 97"
+                fill="none" stroke="#ffcbd7" stroke-width="9"/>
+
+          ${level >= 2 ? `
+            <path d="M37 151 L48 152 M272 152 L283 151"
+                  stroke="#fff1cb" stroke-width="9"/>
+          ` : ""}
+
+          ${level >= 3 ? `
+            <path d="M75 120 Q160 106 245 120"
+                  fill="none" stroke="#fff1cb" stroke-width="11"/>
+          ` : ""}
+
+          <ellipse cx="118" cy="169" rx="14" ry="8"
+                   fill="#f4628b" stroke="none"/>
+          <ellipse cx="202" cy="169" rx="14" ry="8"
+                   fill="#f4628b" stroke="none"/>
+
+          ${closed ? `
+            <path d="M126 153 Q133 159 140 153
+                     M180 153 Q187 159 194 153" fill="none"/>
+          ` : `
+            <g fill="#66394a" stroke="none">
+              <ellipse cx="133" cy="151" rx="5" ry="7"/>
+              <ellipse cx="187" cy="151" rx="5" ry="7"/>
+            </g>
+          `}
+
+          <path d="M149 173 Q160 183 171 173" fill="none"/>
+
+          ${sweat ? `
+            <path d="M246 91 Q231 111 246 115 Q261 111 246 91"
+                  fill="#a9def5" stroke="none"/>
+          ` : ""}
+        </g>
+      </svg>`;
+  }
+
+  function paintCharacter(id, level, state) {
+    const node = $(id);
+    const key = `${level}-${state}`;
+
+    // 同じ状態でSVGを毎秒作り直さない。
+    if (node.dataset.character === key) return;
+
+    node.dataset.character = key;
+    node.innerHTML = characterSVG(level, state);
+  }
+
+  paintCharacter("welcomeCharacter", 1, "idle");
+
+  $("enterForm").addEventListener("submit", event => {
     event.preventDefault();
-    const name = $("profileName").value.trim();
+    const name = $("enterName").value.trim();
 
     if (!name) {
-      $("profileName").focus();
+      $("entryMessage").textContent = "이름을 입력해주세요.";
       return;
     }
 
-    current = database.profiles.find(profile => profile.name === name);
+    profile = database.profiles.find(item => item.name === name);
 
-    if (!current) {
-      current = { name, total: 0, days: {}, rest: null };
-      database.profiles.push(current);
+    if (!profile) {
+      profile = {
+        id: makeId(),
+        name,
+        legacyTotal: 0,
+        legacyDays: {},
+        sessions: [],
+        active: null,
+        draft: null
+      };
+      database.profiles.push(profile);
     }
 
-    mode = current.rest ? "rest" : "idle";
-    peaceful = false;
+    $("gate").hidden = true;
+    $("app").hidden = false;
+    $("bottomNav").hidden = false;
+    $("editName").value = profile.name;
 
-    $("greeting").textContent = `${current.name}님의 펌이`;
-    $("profileScreen").hidden = true;
-    $("appScreen").hidden = false;
+    $("sensorStatus").textContent = profile.active
+      ? "러닝 타이머를 이어서 표시해요. 움직임 센서는 다시 연결해주세요."
+      : "";
 
-    setMessage(current.rest
-      ? "진행 중이던 휴식 타이머를 이어서 보여줄게."
-      : "준비됐어? 오늘도 가볍게 함께 움직이자!");
+    weekOffset = 0;
+    save();
+    showPage("home");
+    updateGuide();
+  });
+
+  function showPage(nextPage) {
+    page = nextPage;
+
+    for (const name of ["home", "week", "edit"]) {
+      $(`${name}View`).hidden = name !== page;
+    }
+
+    document.querySelectorAll("[data-page]").forEach(button => {
+      const selected = button.dataset.page === page;
+      button.classList.toggle("active", selected);
+
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+
+    if (page === "edit") $("editName").value = profile.name;
+
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+  });
+
+  $("goalType").addEventListener("change", () => {
+    const isTime = $("goalType").value === "time";
+
+    $("goalValueLabel").textContent = isTime
+      ? "목표 시간 — 분"
+      : "목표 거리 — km";
+
+    $("goalValue").min = isTime ? "1" : "0.1";
+    $("goalValue").max = isTime ? "600" : "200";
+    $("goalValue").step = isTime ? "1" : "0.1";
+    $("goalValue").value = isTime ? "20" : "3";
+
+    $("goalHelp").textContent = isTime
+      ? "목표 시간이 되면 이 화면에서 종료 여부를 물어볼게요."
+      : "GPS를 사용하지 않아요. 목표 거리에 도착하면 직접 종료해주세요. 목표를 실제 이동 거리로 저장하지는 않아요.";
+  });
+
+  $("goalForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!profile || profile.active || profile.draft || sensorPending) return;
+
+    const last = lastFinishedSession();
+
+    if (last?.condition === "symptom") {
+      const accepted = confirm(
+        "이전 기록에 이상증상이 있어요. 타이머만으로 운동 재개를 판단하지 마세요. " +
+        "증상이 지속되면 운동을 미루고 진료를 받아주세요. 새 러닝 기록을 시작할까요?"
+      );
+      if (!accepted) return;
+    } else if (last && Date.now() < last.endAt + last.recoveryHours * HOUR) {
+      const accepted = confirm(
+        "선택한 회복 계획 시간이 아직 남아 있어요. " +
+        "몸 상태를 먼저 확인해주세요. 새 러닝을 시작할까요?"
+      );
+      if (!accepted) return;
+    }
+
+    profile.active = {
+      id: makeId(),
+      startAt: Date.now(),
+      goalType: $("goalType").value,
+      goalValue: Number($("goalValue").value),
+      moves: 0,
+      days: {},
+      continued: false
+    };
 
     save();
-    tick();
+    render();
+
+    // 사용자 클릭 흐름에서 센서 권한을 요청한다.
+    await connectMotion();
   });
 
-  $("changeProfile").addEventListener("click", () => {
-    if (mode !== "idle" || pending) return;
-    current = null;
-    $("appScreen").hidden = true;
-    $("profileScreen").hidden = false;
-  });
-
-  // 유효한 가속도 값인지 확인한다.
   function validVector(vector) {
     return vector &&
       [vector.x, vector.y, vector.z].every(Number.isFinite);
   }
 
+  function detachMotion() {
+    window.removeEventListener("devicemotion", handleMotion);
+    clearTimeout(sensorWatch);
+
+    sensorAttached = false;
+    baseline = null;
+    armed = true;
+  }
+
+  async function connectMotion() {
+    if (!profile?.active || sensorPending) return;
+
+    const sessionId = profile.active.id;
+    detachMotion();
+
+    if (!window.isSecureContext) {
+      $("sensorStatus").textContent =
+        "센서 연결은 HTTPS 주소에서 시도해주세요. 러닝 시간은 기록 중이에요.";
+      return;
+    }
+
+    if (!("DeviceMotionEvent" in window)) {
+      $("sensorStatus").textContent =
+        "이 환경에서는 움직임 센서를 사용할 수 없어요. 러닝 시간은 기록 중이에요.";
+      return;
+    }
+
+    sensorPending = true;
+    $("connectSensor").disabled = true;
+
+    try {
+      if (typeof DeviceMotionEvent.requestPermission === "function") {
+        const permission = await DeviceMotionEvent.requestPermission();
+
+        if (permission !== "granted") {
+          $("sensorStatus").textContent =
+            "센서 권한이 허용되지 않았어요. 러닝 시간은 계속 기록해요.";
+          return;
+        }
+      }
+
+      if (profile?.active?.id !== sessionId) return;
+
+      baseline = null;
+      armed = true;
+      lastMoveAt = -Infinity;
+      sensorReceived = false;
+
+      window.addEventListener("devicemotion", handleMotion);
+      sensorAttached = true;
+
+      $("sensorStatus").textContent =
+        "센서를 기다리고 있어요. 휴대폰을 가볍게 움직여주세요.";
+
+      sensorWatch = setTimeout(() => {
+        if (profile?.active?.id === sessionId && !sensorReceived) {
+          $("sensorStatus").textContent =
+            "센서값을 받지 못했어요. 기기 지원과 브라우저 권한을 확인해주세요. 러닝 시간은 기록 중이에요.";
+        }
+      }, 5000);
+
+    } catch {
+      $("sensorStatus").textContent =
+        "센서 연결에 실패했어요. 권한을 확인해주세요. 러닝 시간은 기록 중이에요.";
+    } finally {
+      sensorPending = false;
+      $("connectSensor").disabled = false;
+    }
+  }
+
+  $("connectSensor").addEventListener("click", connectMotion);
+
   function handleMotion(event) {
-    if (mode !== "run") return;
+    if (!profile?.active || document.hidden) return;
 
     let strength;
 
@@ -510,176 +1017,478 @@
 
       if (!baseline) {
         baseline = { x: vector.x, y: vector.y, z: vector.z };
-        receivedMotion = true;
-        setMessage("센서가 연결됐어! 가볍게 움직여보자.");
-        return;
-      }
+        strength = 0;
+      } else {
+        for (const axis of ["x", "y", "z"]) {
+          baseline[axis] = baseline[axis] * 0.8 + vector[axis] * 0.2;
+        }
 
-      // 중력 등 천천히 변하는 성분을 대략 제거한다.
-      for (const axis of ["x", "y", "z"]) {
-        baseline[axis] = baseline[axis] * 0.8 + vector[axis] * 0.2;
+        strength = Math.hypot(
+          vector.x - baseline.x,
+          vector.y - baseline.y,
+          vector.z - baseline.z
+        );
       }
-
-      strength = Math.hypot(
-        vector.x - baseline.x,
-        vector.y - baseline.y,
-        vector.z - baseline.z
-      );
     } else {
       return;
     }
 
-    if (!receivedMotion) {
-      setMessage("센서가 연결됐어! 가볍게 움직여보자.");
+    if (!sensorReceived) {
+      sensorReceived = true;
+      $("sensorStatus").textContent =
+        "움직임 센서 연결됨 · 움직임 수는 실제 걸음 수와 다를 수 있어요.";
     }
-    receivedMotion = true;
 
-    // 움직임이 잦아들어야 다음 움직임을 셀 수 있다.
     if (strength < 1.2) armed = true;
 
     const now = performance.now();
 
-    if (armed && strength > 2.8 && now - lastCountAt > 350) {
+    if (armed && strength > 2.8 && now - lastMoveAt > 350) {
       armed = false;
-      lastCountAt = now;
+      lastMoveAt = now;
 
-      sessionCount += 1;
-      current.total += 1;
-      dayRecord().moves += 1;
+      const session = profile.active;
+      const key = dateKey();
+
+      session.moves += 1;
+      session.days[key] = (session.days[key] || 0) + 1;
 
       save();
-      setMessage(`함께 움직이는 중! 이번 활동 ${sessionCount}회`);
       render();
     }
   }
 
-  $("startRun").addEventListener("click", async () => {
-    if (!current || mode !== "idle" || pending) return;
-
-    if (!window.isSecureContext) {
-      setMessage("움직임 측정은 HTTPS 주소에서 다시 시도해주세요.");
-      return;
-    }
-
-    if (!("DeviceMotionEvent" in window)) {
-      setMessage("이 환경에서는 움직임 센서를 사용할 수 없어요.");
-      return;
-    }
-
-    pending = true;
-    $("startRun").disabled = true;
+  $("continueRun").addEventListener("click", () => {
+    if (!profile?.active) return;
+    profile.active.continued = true;
+    save();
     render();
-
-    try {
-      // 일부 iPhone 환경에서는 사용자의 버튼 클릭 직후 요청해야 한다.
-      if (typeof DeviceMotionEvent.requestPermission === "function") {
-        const permission = await DeviceMotionEvent.requestPermission();
-
-        if (permission !== "granted") {
-          setMessage("움직임 접근이 허용되지 않았어요. 브라우저 권한을 확인해주세요.");
-          return;
-        }
-      }
-
-      const input = Number($("restMinutes").value);
-      const minutes = Number.isFinite(input)
-        ? Math.min(30, Math.max(1, Math.round(input)))
-        : 3;
-
-      $("restMinutes").value = minutes;
-      restDuration = minutes * 60;
-
-      baseline = null;
-      armed = true;
-      lastCountAt = -Infinity;
-      receivedMotion = false;
-      sessionCount = 0;
-      peaceful = false;
-      mode = "run";
-
-      window.addEventListener("devicemotion", handleMotion);
-      setMessage("센서를 기다리고 있어요. 휴대폰을 가볍게 움직여주세요.");
-
-      sensorWatch = setTimeout(() => {
-        if (mode === "run" && !receivedMotion) {
-          setMessage(
-            "센서값을 받지 못했어요. 휴대폰의 센서 지원과 브라우저 권한을 확인해주세요."
-          );
-        }
-      }, 5000);
-
-    } catch {
-      setMessage("센서 접근에 실패했어요. 브라우저 권한과 HTTPS 연결을 확인해주세요.");
-    } finally {
-      pending = false;
-      $("startRun").disabled = false;
-      render();
-    }
   });
 
-  $("stopRun").addEventListener("click", () => {
-    if (mode !== "run") return;
+  $("finishRun").addEventListener("click", () => {
+    if (!profile?.active) return;
 
-    window.removeEventListener("devicemotion", handleMotion);
-    clearTimeout(sensorWatch);
+    detachMotion();
 
-    const now = Date.now();
+    profile.draft = {
+      ...profile.active,
+      endAt: Date.now()
+    };
+    profile.active = null;
 
-    current.rest = {
-      startAt: now,
-      endAt: now + restDuration * 1000,
-      seconds: restDuration
+    $("effort").value = "medium";
+    $("condition").value = "fine";
+    $("recoveryPreset").value = "24";
+
+    save();
+    updateGuide();
+    render();
+  });
+
+  function updateGuide() {
+    const effort = $("effort").value;
+    const condition = $("condition").value;
+
+    const symptom = condition === "symptom";
+    $("recoveryPreset").disabled = symptom;
+    $("customRecovery").disabled = symptom;
+    $("customRecoveryBox").hidden =
+      symptom || $("recoveryPreset").value !== "custom";
+
+    let text;
+
+    if (symptom) {
+      text =
+        "통증·어지러움이 있다면 운동을 중단하고 상태를 확인하세요. " +
+        "흉통, 심한 호흡곤란, 실신 느낌처럼 심각한 증상은 즉시 도움을 요청하세요. " +
+        "한국에서는 응급 시 119를 이용할 수 있어요. " +
+        "이 기록에는 회복 타이머를 설정하지 않아요. 증상이 지속되면 진료를 받아주세요.";
+    } else if (condition === "sore") {
+      text =
+        "피로와 근육 불편감이 남아 있다면 다음 러닝 일정을 여유 있게 잡아주세요. " +
+        "예정 시간이 지나도 상태가 나아지지 않았다면 일정을 미루세요. " +
+        "통증이 심하거나 악화되면 진료가 필요해요.";
+    } else if (effort === "hard") {
+      text =
+        "힘들게 느껴진 운동 뒤에는 다음 고강도 운동을 서두르지 마세요. " +
+        "다음 러닝 전 피로·근육 상태·수면 상태를 다시 확인하고, " +
+        "회복이 덜 됐다면 일정이나 강도를 조정하세요.";
+    } else if (effort === "medium") {
+      text =
+        "다음 러닝 전 피로와 근육 불편감이 남아 있는지 확인해주세요. " +
+        "시간이 지났다는 이유만으로 회복이 완료된 것은 아니에요. " +
+        "현재 상태를 참고해 다음 일정을 정해보세요.";
+    } else {
+      text =
+        "가벼운 운동으로 느껴졌더라도 다음 러닝 전 몸 상태를 다시 확인해주세요. " +
+        "피로가 누적되거나 수면이 부족하다면 계획을 유연하게 바꿔도 괜찮아요.";
+    }
+
+    $("recoveryGuide").textContent = text;
+  }
+
+  ["effort", "condition", "recoveryPreset"].forEach(id => {
+    $(id).addEventListener("change", updateGuide);
+  });
+
+  $("checkinForm").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!profile?.draft) return;
+
+    const condition = $("condition").value;
+
+    let hours = $("recoveryPreset").value === "custom"
+      ? Number($("customRecovery").value)
+      : Number($("recoveryPreset").value);
+
+    if (condition === "symptom") {
+      hours = 0;
+    } else if (!Number.isInteger(hours) || hours < 1 || hours > 168) {
+      alert("회복 계획은 1~168시간 사이의 정수로 입력해주세요.");
+      return;
+    }
+
+    profile.sessions.push({
+      ...profile.draft,
+      effort: $("effort").value,
+      condition,
+      recoveryHours: hours
+    });
+
+    profile.draft = null;
+    save();
+    render();
+  });
+
+  function renderHome(now) {
+    const total = totalMoves();
+    const level = total >= 500 ? 3 : total >= 100 ? 2 : 1;
+    const last = lastFinishedSession();
+
+    $("homeName").textContent = `${profile.name}와 함께`;
+    $("levelLabel").textContent = `Lv.${level}`;
+    $("todayMoves").textContent = movesOn(dateKey()).toLocaleString();
+    $("totalMoves").textContent = total.toLocaleString();
+
+    $("growthMessage").textContent = level === 3
+      ? "성장은 유지돼요. 쉬어가는 날에도 작아지지 않아요."
+      : `다음 성장까지 ${(level === 1 ? 100 : 500) - total}회 · 성장 기준은 시연용 설정이에요.`;
+
+    $("goalForm").hidden = !!profile.active || !!profile.draft;
+    $("runningBox").hidden = !profile.active;
+    $("checkinForm").hidden = !profile.draft;
+    $("switchProfile").disabled =
+      !!profile.active || !!profile.draft || sensorPending;
+
+    $("recoveryBox").hidden = true;
+    $("symptomNotice").hidden = last?.condition !== "symptom";
+
+    if (last?.condition === "symptom") {
+      $("symptomNotice").textContent =
+        "최근 기록에 이상증상이 있어요. 타이머나 점수가 아니라 몸 상태를 우선해주세요. " +
+        "증상이 지속되면 운동을 미루고 진료를 받아주세요.";
+    }
+
+    let state = "idle";
+    let message = "달리는 날도, 쉬어가는 날도 함께할게요.";
+
+    if (profile.active) {
+      const active = profile.active;
+      const elapsed = Math.max(0, now - active.startAt);
+      const isTime = active.goalType === "time";
+      const reached = isTime && elapsed >= active.goalValue * 60000;
+
+      state = "running";
+      message = "기록보다 몸 상태를 먼저 살피며 달려요.";
+
+      $("runningGoal").textContent = isTime
+        ? `목표 ${active.goalValue}분${reached && active.continued ? " · 목표 달성 후 진행 중" : ""}`
+        : `목표 ${active.goalValue}km · 도착하면 직접 종료해주세요.`;
+
+      $("runningClock").textContent = clock(elapsed);
+      $("sessionMoves").textContent =
+        `이번 러닝 움직임 ${active.moves.toLocaleString()}회`;
+
+      $("goalReached").hidden = !reached || active.continued;
+
+    } else if (profile.draft) {
+      state = "rest1";
+      message = "수고했어요. 오늘의 느낌을 알려주세요.";
+
+      $("finishedSummary").textContent =
+        `러닝 ${duration(profile.draft.endAt - profile.draft.startAt)} · ` +
+        `움직임 ${profile.draft.moves.toLocaleString()}회`;
+
+    } else if (last && last.recoveryHours > 0) {
+      const endAt = last.endAt + last.recoveryHours * HOUR;
+      const remaining = Math.max(0, endAt - now);
+      const progress = Math.max(
+        0, Math.min(1, (now - last.endAt) / (last.recoveryHours * HOUR))
+      );
+
+      state = progress < 1 / 3 ? "rest1"
+        : progress < 2 / 3 ? "rest2"
+        : "rest3";
+
+      $("recoveryBox").hidden = false;
+      $("recoveryTitle").textContent = remaining > 0
+        ? "다음 러닝까지 · 내 회복 계획"
+        : "계획한 시간이 지났어요";
+
+      $("recoveryClock").textContent = clock(remaining);
+      $("recoveryText").textContent =
+        `선택한 계획: ${last.recoveryHours}시간. ` +
+        "캐릭터 변화는 타이머의 진행을 표현해요. 실제 신체 회복을 나타내지는 않아요.";
+
+      message = remaining > 0
+        ? `${profile.name}도 쉬어가는 중이에요.`
+        : "다시 달리기 전, 피로와 몸 상태를 확인해주세요.";
+    }
+
+    $("characterMessage").textContent = message;
+    paintCharacter("homeCharacter", level, state);
+  }
+
+  function weekRange() {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+
+    const sinceMonday = (start.getDay() + 6) % 7;
+    start.setDate(start.getDate() - sinceMonday + weekOffset * 7);
+
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
+    return { start: +start, end: +end };
+  }
+
+  function recoveryWindows(now, sessions) {
+    return profile.sessions
+      .filter(session => session.recoveryHours > 0)
+      .map(session => {
+        const next = sessions.find(item =>
+          item.id !== session.id &&
+          item.startAt >= session.endAt
+        );
+
+        return {
+          start: session.endAt,
+          end: Math.min(
+            session.endAt + session.recoveryHours * HOUR,
+            next?.startAt ?? Infinity,
+            now
+          )
+        };
+      });
+  }
+
+  function renderWeek(now) {
+    const { start, end } = weekRange();
+    const lastDay = new Date(end);
+    lastDay.setDate(lastDay.getDate() - 1);
+
+    const label = time => {
+      const d = new Date(time);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
     };
 
-    mode = "rest";
-    setMessage(`이번 활동 ${sessionCount}회. 이제 펌이와 잠깐 쉬어가자.`);
-    save();
+    $("weekLabel").textContent =
+      `${new Date(start).getFullYear()}년 ${label(start)} ~ ${label(lastDay)}`;
+
+    $("nextWeek").disabled = weekOffset >= 0;
+
+    const sessions = allSessions(now);
+    const windows = recoveryWindows(now, sessions);
+    const finished = [...profile.sessions]
+      .sort((a, b) => a.startAt - b.startAt);
+
+    // 이번 주에 시작한 후속 러닝으로 끝난 회복 구간만 점수에 반영한다.
+    const scores = [];
+
+    for (let i = 1; i < finished.length; i++) {
+      const previous = finished[i - 1];
+      const next = finished[i];
+
+      if (
+        previous.recoveryHours > 0 &&
+        next.startAt >= start &&
+        next.startAt < end
+      ) {
+        const interval = Math.max(0, next.startAt - previous.endAt);
+        scores.push(
+          Math.min(1, interval / (previous.recoveryHours * HOUR)) * 100
+        );
+      }
+    }
+
+    const score = scores.length
+      ? Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length)
+      : null;
+
+    $("scoreNumber").textContent = score === null ? "—" : score;
+    $("scoreUnit").textContent = score === null ? "계산 전" : "/ 100";
+    $("scoreRing").style.setProperty("--score", score ?? 0);
+
+    $("scoreDescription").textContent = score === null
+      ? "비교할 러닝 간격이 아직 없어요. 기록을 더 쌓으면 계산해요."
+      : `${scores.length}개의 러닝 간격을 회복 계획과 비교했어요. 낮은 점수는 실패가 아니라 계획을 돌아볼 참고 정보예요.`;
+
+    let runTotal = 0;
+    let recoveryTotal = 0;
+    let movementTotal = 0;
+    let runningDays = 0;
+    const rows = [];
+
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(start);
+      day.setDate(day.getDate() + i);
+
+      const nextDay = new Date(day);
+      nextDay.setDate(nextDay.getDate() + 1);
+
+      const run = sessions.reduce(
+        (sum, item) => sum + overlap(
+          item.startAt, item.endAt, +day, +nextDay
+        ), 0
+      );
+
+      const recovery = windows.reduce(
+        (sum, item) => sum + overlap(
+          item.start, item.end, +day, +nextDay
+        ), 0
+      );
+
+      const moves = movesOn(dateKey(+day));
+
+      runTotal += run;
+      recoveryTotal += recovery;
+      movementTotal += moves;
+      if (run > 0) runningDays++;
+
+      rows.push(`
+        <tr>
+          <td>${["월", "화", "수", "목", "금", "토", "일"][i]}</td>
+          <td>${duration(run)}</td>
+          <td>${duration(recovery)}</td>
+          <td>${moves.toLocaleString()}</td>
+        </tr>
+      `);
+    }
+
+    $("weeklyRun").textContent = duration(runTotal);
+    $("weeklyRecovery").textContent = duration(recoveryTotal);
+    $("weeklyMoves").textContent = movementTotal.toLocaleString();
+    $("weeklyDays").textContent = `${runningDays}일`;
+    $("dailyRows").innerHTML = rows.join("");
+
+    const weekFinished = finished.filter(
+      session => session.endAt >= start && session.endAt < end
+    );
+
+    let advice;
+
+    if (weekFinished.some(session => session.condition === "symptom")) {
+      advice =
+        "이번 주에 이상증상을 기록했어요. 다음 주 목표를 늘리기보다 " +
+        "증상 확인을 우선해주세요. 지속되거나 악화되는 증상은 진료를 받아주세요.";
+    } else if (weekFinished.some(session =>
+      session.condition === "sore" || session.effort === "hard"
+    )) {
+      advice =
+        "피로나 높은 운동 강도를 기록한 날이 있어요. 다음 러닝 전 상태를 다시 확인하고, " +
+        "회복이 덜 됐다면 일정이나 강도를 조정하세요.";
+    } else if (score !== null && score < 100) {
+      advice =
+        "정해둔 회복 계획보다 빨리 다음 러닝을 시작한 구간이 있어요. " +
+        "점수를 올리기 위해 무조건 쉬기보다는, 계획이 현실적이었는지와 실제 피로 상태를 함께 돌아보세요.";
+    } else if (weekFinished.length) {
+      advice =
+        "러닝 시간뿐 아니라 운동 후 느낌도 함께 기록하고 있어요. " +
+        "다음 주에도 몸 상태에 맞춰 일정을 유연하게 조정해주세요.";
+    } else {
+      advice =
+        "러닝을 기록하고 종료 후 강도와 상태를 남겨보세요. " +
+        "기록이 쌓이면 다음 일정을 돌아보는 데 도움이 돼요.";
+    }
+
+    $("weeklyAdvice").textContent = advice;
+    $("weeklyQuote").textContent =
+      "“쉬어가는 날도, 다음 걸음을 준비하는 날입니다.”";
+  }
+
+  $("previousWeek").addEventListener("click", () => {
+    weekOffset--;
     render();
   });
 
-  function finishRest(completed) {
-    if (!current || !current.rest) return;
-
-    const rest = current.rest;
-    const end = completed ? rest.endAt : Date.now();
-
-    const elapsed = Math.max(
-      0, Math.min(rest.seconds, Math.floor((end - rest.startAt) / 1000))
-    );
-
-    // 휴식 기록은 타이머가 종료된 날짜에 합산한다.
-    const record = dayRecord(dateKey(end));
-    record.restSeconds += elapsed;
-    if (completed) record.restCompleted += 1;
-
-    current.rest = null;
-    mode = "idle";
-    peaceful = true;
-
-    setMessage(completed
-      ? "휴식 타이머가 끝났어. 몸 상태에 맞춰 더 쉬어도 좋아."
-      : "여기까지의 타이머 이용 시간을 저장했어.");
-
-    save();
+  $("nextWeek").addEventListener("click", () => {
+    if (weekOffset < 0) weekOffset++;
     render();
-  }
+  });
 
-  $("stopRest").addEventListener("click", () => finishRest(false));
+  $("renameForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-  function tick() {
-    if (!current) return;
+    const name = $("editName").value.trim();
 
-    if (mode === "rest" && current.rest &&
-        Date.now() >= current.rest.endAt) {
-      finishRest(true);
-    } else {
-      render();
+    if (!name) {
+      $("editMessage").textContent = "이름을 입력해주세요.";
+      return;
     }
+
+    if (database.profiles.some(item =>
+      item.id !== profile.id && item.name === name
+    )) {
+      $("editMessage").textContent =
+        "다른 프로필이 사용 중인 이름이에요. 다른 이름을 선택해주세요.";
+      return;
+    }
+
+    profile.name = name;
+    save();
+
+    $("editMessage").textContent =
+      "이름을 변경했어요. 기존 기록은 그대로 유지돼요.";
+
+    render();
+  });
+
+  $("switchProfile").addEventListener("click", () => {
+    if (profile.active || profile.draft || sensorPending) return;
+
+    detachMotion();
+    profile = null;
+
+    $("app").hidden = true;
+    $("bottomNav").hidden = true;
+    $("gate").hidden = false;
+    $("enterName").value = "";
+    $("entryMessage").textContent = "";
+    $("editMessage").textContent = "";
+    window.scrollTo(0, 0);
+  });
+
+  function render() {
+    if (!profile) return;
+    const now = Date.now();
+
+    renderHome(now);
+    if (page === "week") renderWeek(now);
   }
 
-  // 초를 하나씩 빼지 않고 종료 시각과 현재 시각의 차이를 계산한다.
-  setInterval(tick, 250);
-  document.addEventListener("visibilitychange", tick);
+  document.addEventListener("visibilitychange", () => {
+    baseline = null;
+    armed = true;
+
+    if (!document.hidden) render();
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (profile) save();
+  });
+
+  // 백그라운드 실행에 의존하지 않고 현재 시각으로 타이머를 다시 계산한다.
+  setInterval(render, 1000);
 </script>
 </body>
 </html>
