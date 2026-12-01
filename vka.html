@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>펌이 — 달리고 쉬는 친구</title>
+
+  <style>
+    :root {
+      --pink: #f87391;
+      --dark: #66394a;
+      --background: #fff6f8;
+      --muted: #8f747f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--dark);
+      background: var(--background);
+      font-family: system-ui, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    [hidden] { display: none !important; }
+
+    main {
+      width: min(100% - 32px, 440px);
+      margin: 36px auto;
+    }
+
+    .card {
+      padding: 24px;
+      background: white;
+      border: 1px solid #f5dfe6;
+      border-radius: 28px;
+      box-shadow: 0 12px 32px #74344709;
+    }
+
+    h1 { margin: 0 0 12px; font-size: 28px; }
+    p { line-height: 1.65; }
+    .muted, .note { color: var(--muted); }
+    .note { font-size: 13px; }
+
+    label { display: block; margin: 20px 0 8px; }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #e7cfd8;
+      border-radius: 12px;
+      background: #fffafb;
+    }
+
+    button {
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .primary {
+      width: 100%;
+      color: white;
+      background: #dc5277;
+    }
+
+    .secondary {
+      color: var(--dark);
+      background: #fbeaf0;
+    }
+
+    .wide { width: 100%; margin-top: 12px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header button { padding: 9px 12px; font-size: 12px; }
+
+    .character-area {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 30px;
+      background: #fff0d6;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    #avatar { width: 100%; max-width: 300px; overflow: visible; }
+
+    .character {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    .running .character {
+      animation: bounce .42s ease-in-out infinite alternate;
+    }
+
+    .arm {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform .5s;
+    }
+
+    .level2 .arm { transform: scale(1.08); }
+    .level3 .arm { transform: scale(1.16); }
+
+    .resting .arm.left { transform: rotate(-18deg); }
+    .resting .arm.right { transform: rotate(18deg); }
+
+    .band, .closed-eyes, .sweat { display: none; }
+    .level3 .band { display: block; }
+    .running .sweat, .phase1 .sweat { display: block; }
+
+    .phase3 .open-eyes, .peaceful .open-eyes { display: none; }
+    .phase3 .closed-eyes, .peaceful .closed-eyes { display: block; }
+
+    .phase2 .character { animation-duration: 4s; }
+    .phase3 .character, .peaceful .character { animation-duration: 5s; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat {
+      padding: 16px 8px;
+      border-radius: 18px;
+      background: #fff6f8;
+      text-align: center;
+    }
+
+    .stat span { display: block; font-size: 12px; }
+    .stat strong { display: block; margin-top: 7px; font-size: 26px; }
+
+    #timerBox {
+      margin: 18px 0;
+      padding: 18px;
+      border-radius: 20px;
+      background: #f1f8f3;
+      text-align: center;
+    }
+
+    #timer {
+      margin: 8px 0;
+      font-size: 46px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #message { min-height: 50px; text-align: center; }
+    #storageWarning { color: #a33143; }
+
+    @keyframes breathe {
+      50% { transform: translateY(-3px) scale(1.015); }
+    }
+
+    @keyframes bounce {
+      to { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .character { animation: none !important; }
+      .arm { transition: none; }
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <p id="storageWarning" class="note" role="status"></p>
+
+  <!-- 프로필 진입 화면 -->
+  <section id="profileScreen" class="card">
+    <h1>안녕, 나는 펌이!</h1>
+    <p class="muted">
+      함께 움직이고, 함께 쉬어요.<br>
+      사용할 프로필 이름을 알려주세요.
+    </p>
+
+    <form id="profileForm">
+      <label for="profileName">프로필 이름</label>
+      <input id="profileName" maxlength="20"
+             placeholder="예: 아침러너" required>
+      <button class="primary wide" type="submit">펌이 만나기</button>
+    </form>
+
+    <p class="note">
+      비밀번호 없는 프로필 구분 기능입니다.
+      기록은 현재 브라우저에만 저장돼요.
+    </p>
+  </section>
+
+  <!-- 메인 화면 -->
+  <section id="appScreen" class="card" hidden>
+    <header>
+      <strong id="greeting"></strong>
+      <button id="changeProfile" class="secondary">프로필 변경</button>
+    </header>
+
+    <div class="character-area">
+      <span id="levelLabel" class="badge"></span>
+
+      <svg id="avatar" viewBox="0 0 320 300"
+           role="img" aria-labelledby="characterTitle">
+        <title id="characterTitle">귀여운 하트 친구 펌이</title>
+
+        <ellipse cx="160" cy="272" rx="75" ry="10" fill="#f7e2e9"/>
+
+        <g class="character"
+           stroke="#783f52" stroke-width="5"
+           stroke-linecap="round" stroke-linejoin="round">
+
+          <!-- 짧은 다리 -->
+          <path d="M140 228 L135 257 Q128 267 143 267"
+                fill="none" stroke="#f87391" stroke-width="17"/>
+          <path d="M181 228 L186 257 Q193 267 178 267"
+                fill="none" stroke="#f87391" stroke-width="17"/>
+
+          <!-- 말랑한 근육 팔 -->
+          <path class="arm left"
+                d="M76 165 Q52 176 39 160
+                   Q29 147 40 136 Q47 130 53 140
+                   Q58 148 70 140 Z"
+                fill="#ff9ab0"/>
+
+          <path class="arm right"
+                d="M244 165 Q268 176 281 160
+                   Q291 147 280 136 Q273 130 267 140
+                   Q262 148 250 140 Z"
+                fill="#ff9ab0"/>
+
+          <!-- 하트 몸통 -->
+          <path d="M160 247
+                   C145 234 65 187 65 130
+                   C65 77 122 61 160 105
+                   C198 61 255 77 255 130
+                   C255 187 175 234 160 247 Z"
+                fill="#ff829e"/>
+
+          <!-- 반짝이는 하이라이트 -->
+          <path d="M88 121 Q91 100 110 97"
+                fill="none" stroke="#ffc8d5" stroke-width="9"/>
+
+          <!-- 성장 3단계 헤어밴드 -->
+          <path class="band" d="M75 120 Q160 105 245 120"
+                fill="none" stroke="#fff1cb" stroke-width="12"/>
+
+          <!-- 볼터치 -->
+          <ellipse cx="118" cy="169" rx="14" ry="8"
+                   fill="#f45d87" stroke="none"/>
+          <ellipse cx="202" cy="169" rx="14" ry="8"
+                   fill="#f45d87" stroke="none"/>
+
+          <!-- 눈 -->
+          <g class="open-eyes" fill="#66394a" stroke="none">
+            <ellipse cx="133" cy="151" rx="5" ry="7"/>
+            <ellipse cx="187" cy="151" rx="5" ry="7"/>
+          </g>
+
+          <g class="closed-eyes" fill="none">
+            <path d="M126 153 Q133 159 140 153"/>
+            <path d="M180 153 Q187 159 194 153"/>
+          </g>
+
+          <!-- 작은 미소 -->
+          <path d="M149 173 Q160 184 171 173" fill="none"/>
+
+          <!-- 활동·휴식 초반의 작은 땀방울 -->
+          <path class="sweat"
+                d="M246 91 Q231 111 246 115 Q261 111 246 91"
+                fill="#a9def5" stroke="none"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span>오늘의 움직임</span>
+        <strong id="todayCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>누적 움직임</span>
+        <strong id="totalCount">0</strong>
+      </div>
+    </div>
+
+    <p id="growthText" class="note"></p>
+    <p id="message" role="status"></p>
+
+    <div id="timerBox" hidden>
+      <span>휴식 타이머</span>
+      <div id="timer" role="timer">03:00</div>
+      <small id="restMessage"></small>
+    </div>
+
+    <div id="settings">
+      <label for="restMinutes">러닝 후 휴식 시간 — 분</label>
+      <input id="restMinutes" type="number" min="1" max="30" value="3">
+      <button id="startRun" class="primary wide">러닝 시작</button>
+    </div>
+
+    <button id="stopRun" class="primary wide" hidden>
+      러닝 종료하고 쉬기
+    </button>
+
+    <button id="stopRest" class="secondary wide" hidden>
+      휴식 타이머 그만하기
+    </button>
+
+    <p id="restSummary" class="note"></p>
+    <p class="note">
+      움직임 수는 실제 걸음 수와 다를 수 있어요.
+      측정 중에는 이 화면을 열어두세요.<br>
+      휴식 타이머는 실제 신체 회복 여부를 판단하지 않아요.
+    </p>
+  </section>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = "pumi-prototype-v1";
+
+  let database = { profiles: [] };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.profiles)) database = saved;
+  } catch {
+    $("storageWarning").textContent =
+      "저장된 기록을 불러오지 못했어요. 브라우저 저장 설정을 확인해주세요.";
+  }
+
+  let current = null;
+  let mode = "idle";
+  let peaceful = false;
+  let sessionCount = 0;
+  let restDuration = 180;
+  let pending = false;
+
+  let baseline = null;
+  let armed = true;
+  let lastCountAt = -Infinity;
+  let receivedMotion = false;
+  let sensorWatch;
+
+  // 기기의 현지 날짜를 사용한다.
+  function dateKey(time = Date.now()) {
+    const date = new Date(time);
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  function dayRecord(key = dateKey()) {
+    if (!current.days[key]) {
+      current.days[key] = {
+        moves: 0,
+        restSeconds: 0,
+        restCompleted: 0
+      };
+    }
+    return current.days[key];
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+    } catch {
+      $("storageWarning").textContent =
+        "기록을 저장하지 못했어요. 현재 기록은 페이지를 닫으면 사라질 수 있어요.";
+    }
+  }
+
+  function setMessage(text) {
+    $("message").textContent = text;
+  }
+
+  function render() {
+    if (!current) return;
+
+    const today = dayRecord();
+    const level = current.total >= 500 ? 3 : current.total >= 100 ? 2 : 1;
+    const names = ["", "꼬마 펌이", "러너 펌이", "튼튼 펌이"];
+
+    $("todayCount").textContent = today.moves.toLocaleString();
+    $("totalCount").textContent = current.total.toLocaleString();
+    $("levelLabel").textContent = `Lv.${level} ${names[level]}`;
+
+    const target = level === 1 ? 100 : 500;
+    $("growthText").textContent = level === 3
+      ? "최고 성장 단계예요. 오늘도 무리하지 말고 함께해요."
+      : `다음 성장까지 ${(target - current.total).toLocaleString()}회`;
+
+    $("settings").hidden = mode !== "idle";
+    $("stopRun").hidden = mode !== "run";
+    $("timerBox").hidden = mode !== "rest";
+    $("stopRest").hidden = mode !== "rest";
+    $("changeProfile").disabled = mode !== "idle" || pending;
+
+    let appearance = peaceful ? "peaceful" : "";
+
+    if (mode === "run") appearance = "running";
+
+    if (mode === "rest" && current.rest) {
+      const remaining = Math.max(
+        0, Math.ceil((current.rest.endAt - Date.now()) / 1000)
+      );
+
+      const progress = Math.max(
+        0, Math.min(1, 1 - remaining / current.rest.seconds)
+      );
+
+      const phase = Math.min(3, Math.floor(progress * 3) + 1);
+      appearance = `resting phase${phase}`;
+
+      $("timer").textContent =
+        `${String(Math.floor(remaining / 60)).padStart(2, "0")}:` +
+        `${String(remaining % 60).padStart(2, "0")}`;
+
+      $("restMessage").textContent = [
+        "",
+        "수고했어. 잠깐 숨을 고르자.",
+        "팔과 어깨에 힘을 풀어보자.",
+        "쉬는 시간도 소중한 기록이야."
+      ][phase];
+    }
+
+    $("avatar").setAttribute("class", `level${level} ${appearance}`);
+
+    const minutes = Math.floor(today.restSeconds / 60);
+    const seconds = today.restSeconds % 60;
+
+    $("restSummary").textContent =
+      `오늘 휴식 타이머 이용: ${minutes}분 ${seconds}초 · ` +
+      `완료 ${today.restCompleted}회`;
+  }
+
+  // 같은 이름이면 같은 로컬 프로필로 입장한다.
+  $("profileForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = $("profileName").value.trim();
+
+    if (!name) {
+      $("profileName").focus();
+      return;
+    }
+
+    current = database.profiles.find(profile => profile.name === name);
+
+    if (!current) {
+      current = { name, total: 0, days: {}, rest: null };
+      database.profiles.push(current);
+    }
+
+    mode = current.rest ? "rest" : "idle";
+    peaceful = false;
+
+    $("greeting").textContent = `${current.name}님의 펌이`;
+    $("profileScreen").hidden = true;
+    $("appScreen").hidden = false;
+
+    setMessage(current.rest
+      ? "진행 중이던 휴식 타이머를 이어서 보여줄게."
+      : "준비됐어? 오늘도 가볍게 함께 움직이자!");
+
+    save();
+    tick();
+  });
+
+  $("changeProfile").addEventListener("click", () => {
+    if (mode !== "idle" || pending) return;
+    current = null;
+    $("appScreen").hidden = true;
+    $("profileScreen").hidden = false;
+  });
+
+  // 유효한 가속도 값인지 확인한다.
+  function validVector(vector) {
+    return vector &&
+      [vector.x, vector.y, vector.z].every(Number.isFinite);
+  }
+
+  function handleMotion(event) {
+    if (mode !== "run") return;
+
+    let strength;
+
+    if (validVector(event.acceleration)) {
+      const { x, y, z } = event.acceleration;
+      strength = Math.hypot(x, y, z);
+    } else if (validVector(event.accelerationIncludingGravity)) {
+      const vector = event.accelerationIncludingGravity;
+
+      if (!baseline) {
+        baseline = { x: vector.x, y: vector.y, z: vector.z };
+        receivedMotion = true;
+        setMessage("센서가 연결됐어! 가볍게 움직여보자.");
+        return;
+      }
+
+      // 중력 등 천천히 변하는 성분을 대략 제거한다.
+      for (const axis of ["x", "y", "z"]) {
+        baseline[axis] = baseline[axis] * 0.8 + vector[axis] * 0.2;
+      }
+
+      strength = Math.hypot(
+        vector.x - baseline.x,
+        vector.y - baseline.y,
+        vector.z - baseline.z
+      );
+    } else {
+      return;
+    }
+
+    if (!receivedMotion) {
+      setMessage("센서가 연결됐어! 가볍게 움직여보자.");
+    }
+    receivedMotion = true;
+
+    // 움직임이 잦아들어야 다음 움직임을 셀 수 있다.
+    if (strength < 1.2) armed = true;
+
+    const now = performance.now();
+
+    if (armed && strength > 2.8 && now - lastCountAt > 350) {
+      armed = false;
+      lastCountAt = now;
+
+      sessionCount += 1;
+      current.total += 1;
+      dayRecord().moves += 1;
+
+      save();
+      setMessage(`함께 움직이는 중! 이번 활동 ${sessionCount}회`);
+      render();
+    }
+  }
+
+  $("startRun").addEventListener("click", async () => {
+    if (!current || mode !== "idle" || pending) return;
+
+    if (!window.isSecureContext) {
+      setMessage("움직임 측정은 HTTPS 주소에서 다시 시도해주세요.");
+      return;
+    }
+
+    if (!("DeviceMotionEvent" in window)) {
+      setMessage("이 환경에서는 움직임 센서를 사용할 수 없어요.");
+      return;
+    }
+
+    pending = true;
+    $("startRun").disabled = true;
+    render();
+
+    try {
+      // 일부 iPhone 환경에서는 사용자의 버튼 클릭 직후 요청해야 한다.
+      if (typeof DeviceMotionEvent.requestPermission === "function") {
+        const permission = await DeviceMotionEvent.requestPermission();
+
+        if (permission !== "granted") {
+          setMessage("움직임 접근이 허용되지 않았어요. 브라우저 권한을 확인해주세요.");
+          return;
+        }
+      }
+
+      const input = Number($("restMinutes").value);
+      const minutes = Number.isFinite(input)
+        ? Math.min(30, Math.max(1, Math.round(input)))
+        : 3;
+
+      $("restMinutes").value = minutes;
+      restDuration = minutes * 60;
+
+      baseline = null;
+      armed = true;
+      lastCountAt = -Infinity;
+      receivedMotion = false;
+      sessionCount = 0;
+      peaceful = false;
+      mode = "run";
+
+      window.addEventListener("devicemotion", handleMotion);
+      setMessage("센서를 기다리고 있어요. 휴대폰을 가볍게 움직여주세요.");
+
+      sensorWatch = setTimeout(() => {
+        if (mode === "run" && !receivedMotion) {
+          setMessage(
+            "센서값을 받지 못했어요. 휴대폰의 센서 지원과 브라우저 권한을 확인해주세요."
+          );
+        }
+      }, 5000);
+
+    } catch {
+      setMessage("센서 접근에 실패했어요. 브라우저 권한과 HTTPS 연결을 확인해주세요.");
+    } finally {
+      pending = false;
+      $("startRun").disabled = false;
+      render();
+    }
+  });
+
+  $("stopRun").addEventListener("click", () => {
+    if (mode !== "run") return;
+
+    window.removeEventListener("devicemotion", handleMotion);
+    clearTimeout(sensorWatch);
+
+    const now = Date.now();
+
+    current.rest = {
+      startAt: now,
+      endAt: now + restDuration * 1000,
+      seconds: restDuration
+    };
+
+    mode = "rest";
+    setMessage(`이번 활동 ${sessionCount}회. 이제 펌이와 잠깐 쉬어가자.`);
+    save();
+    render();
+  });
+
+  function finishRest(completed) {
+    if (!current || !current.rest) return;
+
+    const rest = current.rest;
+    const end = completed ? rest.endAt : Date.now();
+
+    const elapsed = Math.max(
+      0, Math.min(rest.seconds, Math.floor((end - rest.startAt) / 1000))
+    );
+
+    // 휴식 기록은 타이머가 종료된 날짜에 합산한다.
+    const record = dayRecord(dateKey(end));
+    record.restSeconds += elapsed;
+    if (completed) record.restCompleted += 1;
+
+    current.rest = null;
+    mode = "idle";
+    peaceful = true;
+
+    setMessage(completed
+      ? "휴식 타이머가 끝났어. 몸 상태에 맞춰 더 쉬어도 좋아."
+      : "여기까지의 타이머 이용 시간을 저장했어.");
+
+    save();
+    render();
+  }
+
+  $("stopRest").addEventListener("click", () => finishRest(false));
+
+  function tick() {
+    if (!current) return;
+
+    if (mode === "rest" && current.rest &&
+        Date.now() >= current.rest.endAt) {
+      finishRest(true);
+    } else {
+      render();
+    }
+  }
+
+  // 초를 하나씩 빼지 않고 종료 시각과 현재 시각의 차이를 계산한다.
+  setInterval(tick, 250);
+  document.addEventListener("visibilitychange", tick);
+</script>
+</body>
+</html>
